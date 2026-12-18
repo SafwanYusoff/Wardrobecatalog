@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wardrobe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Wardrobe">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{--bg:#fff;--ink:#111;--mute:#7a7a7a;--line:#e4e4e4;--accent:#111;--on:#fff;--ph:#efefef;--serif:"Bodoni 72","Didot","Playfair Display",Georgia,serif;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0e0e0e;--ink:#f2f2f2;--mute:#8d8d8d;--line:#2a2a2a;--accent:#f2f2f2;--on:#0e0e0e;--ph:#1b1b1b}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;border-radius:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:3;background:var(--bg);text-align:center;padding:calc(14px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+h1{font:400 28px/1 var(--serif);letter-spacing:.22em;text-transform:uppercase;margin:0 0 6px;padding-left:.22em}
+.sub{color:var(--mute);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.seg{display:flex;justify-content:center;gap:28px;margin:0;padding:14px 16px 0}
+.seg button{border:0;background:none;color:var(--mute);padding:0 0 6px;font:400 11px var(--sans);letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid transparent}
+.seg button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.filters{display:flex;gap:18px;padding:14px 16px 4px;overflow-x:auto;justify-content:center}
+select,input[type=text]{font:400 13px var(--sans);color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);padding:10px 0;width:100%;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 7px) 55%,calc(100% - 3px) 55%;background-size:4px 4px;background-repeat:no-repeat;padding-right:18px}
+select:focus,input:focus{outline:0;border-bottom-color:var(--ink)}
+.filters select{width:auto;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:6px 18px 6px 0;border:0;max-width:34vw}
+h2{font:400 24px/1 var(--serif);margin:34px 16px 14px;display:flex;align-items:baseline;gap:10px}
+h2 small{font:400 11px var(--sans);color:var(--mute);letter-spacing:.1em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px 3px;padding:0 3px}
+.it{display:block;text-align:left;border:0;padding:0;background:none;color:inherit;font:inherit}
+.ph{aspect-ratio:3/4;background:var(--ph);overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.cap{padding:8px 10px 0;display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.cap b{display:block;font:400 11px var(--sans);letter-spacing:.1em;text-transform:uppercase}
+.cap span{display:block;color:var(--mute);font-size:12px}
+.dot{width:10px;height:10px;border-radius:50%!important;display:inline-block;box-shadow:0 0 0 1px var(--line);flex:none;margin-top:2px}
+.empty{text-align:center;color:var(--mute);padding:90px 36px}
+.empty b{display:block;color:var(--ink);font:400 24px var(--serif);margin-bottom:10px}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;z-index:4;border-top:1px solid var(--ink)}
+#bar button{flex:1;border:0;padding:20px 8px calc(20px + env(safe-area-inset-bottom));font:400 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;background:var(--bg);color:var(--ink)}
+#bar #add{background:var(--accent);color:var(--on)}
+#sheet{position:fixed;inset:0;background:var(--bg);display:none;z-index:6;overflow:auto}
+#sheet.open{display:block}
+.panel{max-width:520px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom))}
+.panel>*:not(.pv){margin-left:16px;margin-right:16px}
+.pv{width:100%;max-height:60vh;object-fit:contain;background:var(--ph);display:block;margin-bottom:8px}
+label{display:block;font-size:10px;color:var(--mute);margin:18px 0 0;letter-spacing:.16em;text-transform:uppercase}
+.row{display:flex;gap:12px;align-items:center}
+.sw{width:22px;height:22px;border-radius:50%!important;flex:none;box-shadow:0 0 0 1px var(--line)}
+.btns{display:flex;gap:8px;margin-top:28px}
+.btns button{flex:1;padding:16px 4px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:400 11px var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.btns .p{background:var(--accent);color:var(--on)}
+.btns .d{border-color:var(--line);color:var(--mute);flex:.8}
+.tools{display:flex;justify-content:center;gap:28px;margin-top:48px}
+.tools button{background:none;border:0;color:var(--mute);font:400 10px var(--sans);letter-spacing:.16em;text-transform:uppercase;padding:6px;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header><h1>Wardrobe</h1><div class="sub" id="count"></div></header>
+<div class="seg" id="seg">
+  <button data-g="colour" class="on">Colour</button><button data-g="type">Type</button><button data-g="location">Location</button>
+</div>
+<main id="list"></main>
+<div class="tools"><button id="exp">Back up</button><button id="imp">Restore</button></div>
+<input type="file" id="restore" accept="application/json" hidden>
+<div id="bar"><button id="pick">From gallery</button><button id="add">Take photo</button></div>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<input type="file" id="gal" accept="image/*" hidden>
+
+<div id="sheet"><div class="panel">
+  <img class="pv" id="pv" alt="Clothing photo">
+  <div class="seg" id="view" style="padding:12px 0 0;margin-bottom:0"><button data-v="cut" class="on">Studio</button><button data-v="orig">Original</button></div>
+  <label for="nm">Name</label><input type="text" id="nm" placeholder="e.g. Linen shirt">
+  <label for="co">Colour</label>
+  <div class="row"><span class="sw" id="sw"></span><select id="co"></select></div>
+  <label for="ty">Type</label><select id="ty"></select>
+  <label for="lo">Location</label>
+  <input type="text" id="lo" list="locs" placeholder="e.g. Bedroom, top shelf">
+  <datalist id="locs"></datalist>
+  <div class="btns"><button id="del" class="d">Delete</button><button id="cancel">Cancel</button><button id="save" class="p">Save</button></div>
+</div></div>
+
+<script>
+const COLOURS={Black:'#1a1a1a',Grey:'#8a8d91',White:'#f5f5f2',Beige:'#d9c7a3',Brown:'#6b4a2f',Red:'#c62828',Orange:'#e8761c',Yellow:'#f1c40f',Green:'#3f8f4f',Blue:'#2a62c4',Navy:'#1c2a52',Purple:'#7b3fa0',Pink:'#e88aa8',Multi:'linear-gradient(135deg,#e53935,#fbc02d,#43a047,#1e88e5)'};
+const TYPES=['Tops','Shirts','Knitwear','Jackets & coats','Dresses','Trousers','Jeans','Shorts','Skirts','Shoes','Accessories','Other'];
+const $=id=>document.getElementById(id);
+let group='colour',items=[],cur=null,curImg=null;
+
+// ---- storage (IndexedDB) ----
+const db=new Promise((ok,no)=>{const r=indexedDB.open('wardrobe',1);r.onupgradeneeded=()=>r.result.createObjectStore('items',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=async(m,f)=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction('items',m),s=t.objectStore('items'),q=f(s);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})};
+const load=async()=>{items=await tx('readonly',s=>s.getAll());items.sort((a,b)=>b.added-a.added);render()};
+
+// ---- image + colour detection ----
+function readImage(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{
+  const M=900,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  URL.revokeObjectURL(u);ok(c)};im.onerror=no;im.src=u})}
+function cover(src){const c=document.createElement('canvas');c.width=900;c.height=1200;const x=c.getContext('2d'),k=Math.max(900/src.width,1200/src.height);x.fillStyle='#f2f2f0';x.fillRect(0,0,900,1200);x.drawImage(src,(900-src.width*k)/2,(1200-src.height*k)/2,src.width*k,src.height*k);return c}
+function blur(a,w,h,r){const t=new Float32Array(a.length),n=2*r+1,cl=(v,m)=>v<0?0:v>m?m:v;
+  for(let y=0;y<h;y++){let s=0;const o=y*w;for(let x=-r;x<=r;x++)s+=a[o+cl(x,w-1)];for(let x=0;x<w;x++){t[o+x]=s/n;s+=a[o+cl(x+r+1,w-1)]-a[o+cl(x-r,w-1)]}}
+  for(let x=0;x<w;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[cl(y,h-1)*w+x];for(let y=0;y<h;y++){a[y*w+x]=s/n;s+=t[cl(y+r+1,h-1)*w+x]-t[cl(y-r,h-1)*w+x]}}}
+// Removes a plain background, crops to the garment and places it on a studio backdrop (3:4).
+function studio(src){
+  const o=cover(src),orig=o.toDataURL('image/jpeg',.85),W=src.width,H=src.height,k=Math.min(1,480/Math.max(W,H)),w=Math.round(W*k),h=Math.round(H*k),N=w*h;
+  const t=document.createElement('canvas');t.width=w;t.height=h;const tc=t.getContext('2d');tc.drawImage(src,0,0,w,h);
+  const px=tc.getImageData(0,0,w,h).data,m=Math.max(2,Math.round(Math.min(w,h)*.03)),edge=(x,y)=>x<m||y<m||x>=w-m||y>=h-m;
+  const fallback=()=>{const d=tc.getImageData(w*.3|0,h*.3|0,w*.4|0,h*.4|0).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=16){r+=d[i];g+=d[i+1];b+=d[i+2];n++}return{cut:null,orig,colour:name(r/n,g/n,b/n)}};
+  let br=0,bg=0,bb=0,bn=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(edge(x,y)){const i=(y*w+x)*4;br+=px[i];bg+=px[i+1];bb+=px[i+2];bn++}
+  br/=bn;bg/=bn;bb/=bn;
+  const dist=new Float32Array(N);let ad=0;
+  for(let i=0;i<N;i++){const j=i*4,a=px[j]-br,b=px[j+1]-bg,c=px[j+2]-bb;dist[i]=Math.sqrt(a*a+b*b+c*c)}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(edge(x,y))ad+=dist[y*w+x];
+  const th=Math.min(85,Math.max(34,ad/bn*2.5+16)),gone=new Uint8Array(N),st=[];
+  const add=i=>{if(!gone[i]&&dist[i]<=th){gone[i]=1;st.push(i)}};
+  for(let x=0;x<w;x++){add(x);add((h-1)*w+x)}for(let y=0;y<h;y++){add(y*w);add(y*w+w-1)}
+  while(st.length){const i=st.pop(),x=i%w;if(x>0)add(i-1);if(x<w-1)add(i+1);if(i>=w)add(i-w);if(i<N-w)add(i+w)}
+  const lab=new Int32Array(N);let best=0,bid=0,id=0;
+  const go=(j)=>{if(!gone[j]&&!lab[j]){lab[j]=id;st.push(j)}};
+  for(let s0=0;s0<N;s0++){if(gone[s0]||lab[s0])continue;id++;let c=0;lab[s0]=id;st.push(s0);
+    while(st.length){const i=st.pop(),x=i%w;c++;if(x>0)go(i-1);if(x<w-1)go(i+1);if(i>=w)go(i-w);if(i<N-w)go(i+w)}
+    if(c>best){best=c;bid=id}}
+  if(best/N<.04||best/N>.85)return fallback();
+  const a=new Float32Array(N);for(let i=0;i<N;i++)a[i]=lab[i]===bid?255:0;
+  blur(a,w,h,2);blur(a,w,h,2);
+  const mc=document.createElement('canvas');mc.width=w;mc.height=h;const mx=mc.getContext('2d'),md=mx.createImageData(w,h);
+  let x0=w,y0=h,x1=0,y1=0,r=0,g=0,b=0,n=0;
+  for(let i=0;i<N;i++){const v=Math.max(0,Math.min(255,((a[i]/255-.5)*2.2+.5)*255));md.data[i*4+3]=v;
+    if(v>128){const x=i%w,y=i/w|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    if(v>240&&i%3===0){r+=px[i*4];g+=px[i*4+1];b+=px[i*4+2];n++}}
+  mx.putImageData(md,0,0);
+  const bw=(x1-x0+1)/k,bh=(y1-y0+1)/k,s=Math.min(1.6,740/bw,980/bh),dx=450-((x0+x1)/2/k)*s,dy=540-((y0+y1)/2/k)*s;
+  const tmp=document.createElement('canvas');tmp.width=900;tmp.height=1200;const tx=tmp.getContext('2d');
+  tx.setTransform(s,0,0,s,dx,dy);tx.drawImage(src,0,0);tx.globalCompositeOperation='destination-in';tx.drawImage(mc,0,0,W,H);
+  const out=document.createElement('canvas');out.width=900;out.height=1200;const ox=out.getContext('2d');
+  const gr=ox.createLinearGradient(0,0,0,1200);gr.addColorStop(0,'#f5f5f3');gr.addColorStop(1,'#e9e9e6');ox.fillStyle=gr;ox.fillRect(0,0,900,1200);
+  const rx=bw*s*.42,sy=dy+((y1+1)/k)*s;ox.save();ox.translate(450,sy);ox.scale(1,16/rx);
+  const sh=ox.createRadialGradient(0,0,0,0,0,rx);sh.addColorStop(0,'rgba(0,0,0,.26)');sh.addColorStop(1,'rgba(0,0,0,0)');ox.fillStyle=sh;ox.beginPath();ox.arc(0,0,rx,0,7);ox.fill();ox.restore();
+  ox.drawImage(tmp,0,0);
+  return{cut:out.toDataURL('image/jpeg',.88),orig,colour:name(r/n,g/n,b/n)}}
+function name(r,g,b){
+  r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,dl=mx-mn;
+  const s=dl===0?0:dl/(1-Math.abs(2*l-1));let h=0;
+  if(dl){h=mx===r?((g-b)/dl)%6:mx===g?(b-r)/dl+2:(r-g)/dl+4;h=(h*60+360)%360}
+  if(l<.16)return'Black';if(l>.88&&s<.4)return'White';
+  if(s<.14)return l<.35?'Black':l>.8?'White':'Grey';
+  if(h>=15&&h<50&&l<.4)return'Brown';
+  if(h>=25&&h<50&&s<.5&&l>.6)return'Beige';
+  if(h<12||h>=345)return l>.7?'Pink':'Red';
+  if(h<40)return l<.45?'Brown':'Orange';
+  if(h<70)return l>.45&&s>.5?'Yellow':'Beige';
+  if(h<170)return'Green';
+  if(h<255)return l<.27?'Navy':'Blue';
+  if(h<300)return'Purple';
+  return l>.55?'Pink':'Purple'}
+
+// ---- UI ----
+const opts=(el,list,first)=>{el.innerHTML=(first?`<option value="">${first}</option>`:'')+list.map(v=>`<option>${v}</option>`).join('')};
+opts($('co'),Object.keys(COLOURS));opts($('ty'),TYPES);
+const bg=c=>COLOURS[c]||'#ccc';
+$('co').onchange=()=>$('sw').style.background=bg($('co').value);
+
+function render(){
+  const locs=[...new Set(items.map(i=>i.location).filter(Boolean))].sort();
+  $('locs').innerHTML=locs.map(l=>`<option value="${esc(l)}">`).join('');
+  const f=items;
+  $('count').textContent=items.length?`${items.length} item${items.length>1?'s':''}`:'Your catalogue is empty';
+  if(!items.length){$('list').innerHTML='<div class="empty"><b>Add your first item</b>Take a photo or choose one from your gallery, ideally on a plain background. The background is removed and the item is placed on a studio backdrop.</div>';return}
+  if(!f.length){$('list').innerHTML='<div class="empty"><b>No matches</b>Change the filters above.</div>';return}
+  const groups={};f.forEach(i=>{const k=i[group]||'No location';(groups[k]=groups[k]||[]).push(i)});
+  const order=group==='colour'?Object.keys(COLOURS):group==='type'?TYPES:Object.keys(groups).sort();
+  $('list').innerHTML=order.filter(k=>groups[k]).map(k=>`<h2>${group==='colour'?`<span class="dot" style="background:${bg(k)}"></span>`:''}${esc(k)} <small>${groups[k].length}</small></h2><div class="grid">${groups[k].map(i=>`<button class="it" data-id="${i.id}"><div class="ph"><img src="${i.thumbUrl}" alt="${esc(i.name||i.type)}"></div><div class="cap"><div><b>${esc(i.name||i.type)}</b><span>${esc(group==='location'?i.type:[i.type,i.location].filter(Boolean).join(', '))}</span></div><i class="dot" style="background:${bg(i.colour)}"></i></div></button>`).join('')}</div>`).join('')
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+// object URLs for display
+const _load=load;
+async function loadAll(){items=await tx('readonly',s=>s.getAll());items.sort((a,b)=>b.added-a.added);items.forEach(i=>i.thumbUrl=i.img);render()}
+
+function openSheet(it){
+  cur=it;$('pv').src=it.img;$('nm').value=it.name||'';$('co').value=it.colour;$('ty').value=it.type;$('lo').value=it.location||'';
+  $('sw').style.background=bg(it.colour);$('view').style.display=it.cut?'flex':'none';[...$('view').children].forEach(b=>b.classList.toggle('on',b.dataset.v==='cut'));$('del').style.display=it.saved?'':'none';$('sheet').classList.add('open')}
+const close=()=>{$('sheet').classList.remove('open');cur=null};
+
+$('add').onclick=()=>{$('cam').value='';$('cam').click()};
+$('pick').onclick=()=>{$('gal').value='';$('gal').click()};
+const handle=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  $('count').textContent='Preparing photo…';
+  try{const c=await readImage(f);await new Promise(r=>setTimeout(r,40));const r=studio(c);
+    openSheet({id:Date.now().toString(36),img:r.cut||r.orig,cut:r.cut,orig:r.orig,colour:r.colour,type:'Tops',location:'',name:'',added:Date.now(),saved:false})}
+  catch(_){alert('That photo could not be read. Try taking it again.')}
+  render()};
+$('cam').onchange=handle;$('gal').onchange=handle;
+$('view').onclick=e=>{const v=e.target.dataset.v;if(!v||!cur||!cur.cut)return;cur.img=v==='cut'?cur.cut:cur.orig;$('pv').src=cur.img;[...$('view').children].forEach(b=>b.classList.toggle('on',b.dataset.v===v))};
+$('cancel').onclick=close;
+$('sheet').onclick=e=>{if(e.target===$('sheet'))close()};
+$('save').onclick=async()=>{
+  Object.assign(cur,{name:$('nm').value.trim(),colour:$('co').value,type:$('ty').value,location:$('lo').value.trim()});
+  const rec={...cur};delete rec.saved;delete rec.cut;delete rec.orig;delete rec.thumbUrl;
+  try{await tx('readwrite',s=>s.put(rec))}catch(_){alert('Could not save. Your phone storage may be full.');return}
+  close();loadAll()};
+$('del').onclick=async()=>{if(!confirm('Delete this item from your catalogue?'))return;await tx('readwrite',s=>s.delete(cur.id));close();loadAll()};
+$('list').onclick=e=>{const b=e.target.closest('.it');if(!b)return;const it=items.find(i=>i.id===b.dataset.id);openSheet({...it,saved:true})};
+$('seg').onclick=e=>{const g=e.target.dataset.g;if(!g)return;group=g;[...$('seg').children].forEach(b=>b.classList.toggle('on',b.dataset.g===g));render()};
+
+// ---- backup ----
+$('exp').onclick=()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(items.map(({thumbUrl,...r})=>r))],{type:'application/json'}));
+  a.download='wardrobe-backup.json';a.click()};
+$('imp').onclick=()=>$('restore').click();
+$('restore').onchange=async e=>{
+  try{const data=JSON.parse(await e.target.files[0].text());
+    for(const r of data)await tx('readwrite',s=>s.put(r));
+    loadAll();alert(`Restored ${data.length} items.`)}catch(_){alert('That file is not a valid backup.')}};
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+loadAll();
+</script>
+</body>
+</html>
